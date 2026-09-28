@@ -50,6 +50,7 @@ public class CustomWebView extends WebView implements DialogInterface.OnDismissL
     private ParseCallback callback;
     private WebDialog dialog;
     private Runnable timer;
+    private boolean destroy;
     private boolean detect;
     private String click;
     private String from;
@@ -119,6 +120,10 @@ public class CustomWebView extends WebView implements DialogInterface.OnDismissL
                 String url = request.getUrl().toString();
                 String host = request.getUrl().getHost();
                 if (TextUtils.isEmpty(host) || isAd(host)) return empty;
+                // 🛠️ 排除 YouTube 內部的 UI 音效檔與小型片段，避免誤嗅探
+                if (url.contains("youtube.com") && (url.contains("/audio/") || url.endsWith(".mp3") || url.endsWith(".ogg"))) return super.shouldInterceptRequest(view, request);
+                // 🛠️ YouTube 嗅探優化：在直播頁面中，忽略單個數據片段(videoplayback)，尋找完整的 HLS 清單(m3u8/manifest)
+                if (url.contains("googlevideo.com") && url.contains("videoplayback") && !url.contains(".m3u8") && !url.contains("manifest")) return super.shouldInterceptRequest(view, request);
                 Map<String, String> headers = request.getRequestHeaders();
                 if (url.contains("challenges.cloudflare.com/turnstile")) App.post(() -> showDialog());
                 if (detect && url.contains("player/?url=")) onParseAdd(headers, url);
@@ -187,8 +192,20 @@ public class CustomWebView extends WebView implements DialogInterface.OnDismissL
     private List<String> getScript(String url) {
         List<String> script = new ArrayList<>();
         if (url.contains("youtube.com")) {
-            // Force YouTube to use HLS instead of DASH by disabling MediaSource
+            // 🛠️ 強制 YouTube 使用 HLS 並加入主動嗅探腳本
             script.add("window.MediaSource = null; window.WebKitMediaSource = null;");
+            script.add("(function() {" +
+                    "  var count = 0;" +
+                    "  var check = setInterval(function() {" +
+                    "    count++;" +
+                    "    var v = document.querySelector('video');" +
+                    "    if (v && v.src && v.src.indexOf('blob:') < 0 && v.src.indexOf('http') == 0) {" +
+                    "      console.log('>>> [Found Video Src] ' + v.src);" +
+                    "      clearInterval(check);" +
+                    "    }" +
+                    "    if (count > 50) clearInterval(check);" +
+                    "  }, 500);" +
+                    "})();");
         }
         script.addAll(Sniffer.getScript(Uri.parse(url)));
         if (TextUtils.isEmpty(click) || script.contains(click)) return script;
@@ -263,11 +280,17 @@ public class CustomWebView extends WebView implements DialogInterface.OnDismissL
 
     public void stop(boolean error) {
         hideDialog();
-        stopLoading();
         App.removeCallbacks(timer);
-        if (error) {
-            loadUrl(BLANK);
-            destroy();
+        if (destroy) return;
+        try {
+            stopLoading();
+            if (error) {
+                destroy = true;
+                loadUrl(BLANK);
+                if (getParent() != null) ((ViewGroup) getParent()).removeView(this);
+                destroy();
+            }
+        } catch (Exception ignored) {
         }
     }
 }

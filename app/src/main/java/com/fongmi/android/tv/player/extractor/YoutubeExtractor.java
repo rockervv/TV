@@ -42,7 +42,16 @@ public class YoutubeExtractor implements Source.Extractor {
         if (videoId == null && url.contains("youtube.com/live/")) videoId = url.split("live/")[1].split("\\?")[0];
         if (videoId == null && uri.getHost() != null && uri.getHost().contains("youtu.be")) videoId = uri.getLastPathSegment();
         if (videoId == null && "youtube".equals(uri.getScheme())) videoId = uri.getHost();
-        if (videoId == null) return "";
+        if (videoId == null) {
+            // 如果無法直接解析出 videoId (例如 /user/XXX/live 或 /@XXX/live 結構)，直接走網頁嗅探後備方案
+            android.util.Log.w("YoutubeExtractor", ">>> Can't parse videoId. Triggering Safari Web Sniffer for: " + url);
+            result.setParse(1);
+            String ua = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.6 Safari/605.1.15";
+            result.getHeader().put("User-Agent", ua);
+            result.getHeader().put("Referer", "https://www.youtube.com/");
+            return url;
+        }
+        //videoId = videoId.replaceAll("[^a-zA-Z0-9_-]", "");
 
         android.util.Log.d("YoutubeExtractor", ">>> [fetch] videoId: " + videoId);
 

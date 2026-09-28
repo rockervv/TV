@@ -155,10 +155,14 @@ public class AdAudioDetector {
         });
     }
 
+    private long lastDetectTime;
+
     // --- Fingerprint Detection ---
 
     public void detect(String url, Map<String, String> headers) {
-        if (detecting) return;
+        if (adCache == null || adCache.isEmpty()) return;
+        if (detecting || System.currentTimeMillis() - lastDetectTime < 10000) return;
+        lastDetectTime = System.currentTimeMillis();
         detecting = true;
         AudioExtractor.extract(url, headers, new AudioExtractor.Callback() {
             @Override

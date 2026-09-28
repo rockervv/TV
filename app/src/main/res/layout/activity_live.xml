@@ -61,18 +61,21 @@
             tools:itemCount="3"
             tools:listitem="@layout/adapter_nav" />
 
-        <ImageView
+        <TextView
             android:id="@+id/indicator"
-            android:layout_width="16dp"
+            android:layout_width="60dp"
             android:layout_height="match_parent"
-            android:layout_marginEnd="-12dp"
-            android:alpha="0.3"
-            android:paddingTop="24dp"
-            android:paddingBottom="24dp"
-            android:scaleType="centerInside"
-            android:src="@drawable/ic_keyboard_left"
+            android:layout_margin="4dp"
+            android:background="@drawable/selector_item_round"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:text="&lt;"
+            android:textColor="@color/white"
+            android:textSize="20sp"
             android:visibility="gone"
             tools:visibility="visible" />
+
 
         <com.fongmi.android.tv.ui.custom.CustomLiveListView
             android:id="@+id/group"

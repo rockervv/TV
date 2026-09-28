@@ -15,6 +15,12 @@
     <string name="live_refresh">重新整理</string>
     <string name="live_line">線路 %1$s</string>
 
+    <!-- Nav -->
+    <string name="nav_source">切換倉源</string>
+    <string name="nav_manage">管理頻道</string>
+    <string name="nav_setting">偏好設定</string>
+    <string name="nav_quit">退出直播</string>
+
     <!-- Detail -->
     <string name="detail_title">%1$s : %2$s</string>
     <string name="detail_site">站源：%1$s</string>
@@ -141,4 +147,6 @@
     <string name="setting_off">關閉</string>
     <string name="setting_on">開啟</string>
     <string name="update_more">更多版本</string>
+    <string name="channel_add_to">加入我的頻道</string>
+    <string name="group_add">新增分類</string>
 </resources>

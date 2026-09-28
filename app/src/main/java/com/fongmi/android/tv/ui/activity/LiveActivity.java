@@ -71,6 +71,8 @@ import com.fongmi.android.tv.utils.Clock;
 import com.fongmi.android.tv.utils.ImgUtil;
 import com.fongmi.android.tv.utils.KeyUtil;
 import com.fongmi.android.tv.utils.Notify;
+import com.fongmi.android.tv.utils.LiveUtil;
+import com.fongmi.android.tv.utils.Notify;
 import com.fongmi.android.tv.utils.ResUtil;
 import com.fongmi.android.tv.utils.Traffic;
 import com.fongmi.android.tv.utils.ViewHelper;
@@ -215,11 +217,14 @@ public class LiveActivity extends PlaybackActivity implements NavAdapter.OnClick
         mBinding.group.setItemAnimator(null);
         mBinding.channel.setItemAnimator(null);
         mBinding.epgData.setItemAnimator(null);
+        mBinding.nav.setNumColumns(1);
+        mBinding.channel.setNumColumns(2);
         mBinding.nav.setAdapter(mNavAdapter = new NavAdapter(this));
         mBinding.group.setAdapter(mGroupAdapter = new GroupAdapter(this));
         mBinding.channel.setAdapter(mChannelAdapter = new ChannelAdapter(this));
         mBinding.epgData.setAdapter(mEpgDataAdapter = new EpgDataAdapter(this));
-        setWidth(mBinding.nav, ResUtil.dp2px(100));
+        setWidth(mBinding.nav, ResUtil.dp2px(140));
+        mBinding.indicator.setOnClickListener(v -> showNav());
     }
 
     private void setVideoView() {
@@ -257,6 +262,7 @@ public class LiveActivity extends PlaybackActivity implements NavAdapter.OnClick
         mViewModel.getGroups().observe(this, items -> {
             mGroupAdapter.addAll(items);
             setPosition(LiveConfig.get().findKeepPosition(items));
+            checkEmptyVirtualSource(items);
         });
         mViewModel.getGroup().observe(this, item -> {
             mGroup = item;
@@ -273,6 +279,21 @@ public class LiveActivity extends PlaybackActivity implements NavAdapter.OnClick
         });
     }
 
+    private void checkEmptyVirtualSource(List<Group> items) {
+        if (LiveConfig.get().getHome().getType().equals("virtual")) {
+            boolean isEmpty = true;
+            for (Group g : items) {
+                if (!g.getChannel().isEmpty()) {
+                    isEmpty = false;
+                    break;
+                }
+            }
+            if (isEmpty) {
+                Notify.show("「我的頻道」目前為空。請在其他倉源中長按頻道並選擇「加入我的頻道」來開始建立！");
+            }
+        }
+    }
+
     private void onUrlObserved(Result result) {
         if (service() == null) return;
         boolean success = result != null && result.getMsg().isEmpty() && !result.getUrl().isEmpty();
@@ -281,7 +302,7 @@ public class LiveActivity extends PlaybackActivity implements NavAdapter.OnClick
     }
 
     private void checkLive() {
-        if (isEmpty()) {
+        if (isEmpty() && !LiveConfig.get().getHome().getType().equals("virtual")) {
             LiveConfig.get().init().load(getCallback());
         } else {
             getLive();
@@ -310,12 +331,12 @@ public class LiveActivity extends PlaybackActivity implements NavAdapter.OnClick
     }
 
     private void setWidth(Live live) {
-        setWidth(mBinding.group, ViewHelper.getWidth(live, ResUtil.dp2px(52), 16));
+        setWidth(mBinding.group, ViewHelper.getWidth(live, ResUtil.dp2px(72), 16));
     }
 
     @Override
     public void setWidth(Group group) {
-        setWidth(mBinding.channel, ViewHelper.getWidth(group, ResUtil.dp2px(60), ResUtil.dp2px(64), 16));
+        setWidth(mBinding.channel, ViewHelper.getWidth(group, ResUtil.dp2px(60), ResUtil.dp2px(240), 16));
     }
 
     private void setWidth(Epg epg) {
@@ -676,12 +697,18 @@ public class LiveActivity extends PlaybackActivity implements NavAdapter.OnClick
 
     @Override
     public void onItemClick(int resId) {
+        android.util.Log.d("LiveActivity", "onItemClick (Nav) | resId: " + ResUtil.getString(resId));
         if (resId == R.string.nav_source) {
             LiveDialog.create().show(this);
         } else if (resId == R.string.nav_manage) {
-            // TODO: 管理頻道
+            setLive(LiveUtil.getMyLive());
+            hideNav();
+            Notify.show("已切換至我的頻道管理模式");
         } else if (resId == R.string.nav_setting) {
-            // TODO: 偏好設定
+            SettingActivity.start(this);
+        } else if (resId == R.string.nav_quit) {
+            if (isTaskRoot()) startActivity(new Intent(this, HomeActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP));
+            finish();
         }
     }
 
@@ -707,6 +734,7 @@ public class LiveActivity extends PlaybackActivity implements NavAdapter.OnClick
 
     @Override
     public boolean onLongClick(Channel item) {
+        android.util.Log.d("LiveActivity", "onLongClick | channel: " + item.getName());
         if (mGroup.isHidden()) return false;
         ChannelActionDialog.create().channel(item).show(this);
         return true;
@@ -993,9 +1021,15 @@ public class LiveActivity extends PlaybackActivity implements NavAdapter.OnClick
     public boolean dispatchKeyEvent(KeyEvent event) {
         if (isVisible(mBinding.control.getRoot())) setR1Callback();
         if (isVisible(mBinding.control.getRoot())) mFocus2 = getCurrentFocus();
-        if (mBinding.group.hasFocus()) mBinding.indicator.setAlpha(1.0f);
-        else mBinding.indicator.setAlpha(0.3f);
         if (KeyUtil.isLeftKey(event) && event.getAction() == KeyEvent.ACTION_DOWN && mBinding.group.hasFocus()) {
+            mBinding.indicator.requestFocus();
+            return true;
+        }
+        if (KeyUtil.isRightKey(event) && event.getAction() == KeyEvent.ACTION_DOWN && mBinding.indicator.hasFocus()) {
+            mBinding.group.requestFocus();
+            return true;
+        }
+        if (KeyUtil.isLeftKey(event) && event.getAction() == KeyEvent.ACTION_DOWN && mBinding.indicator.hasFocus()) {
             showNav();
             return true;
         }
@@ -1011,6 +1045,7 @@ public class LiveActivity extends PlaybackActivity implements NavAdapter.OnClick
         if (isVisible(mBinding.nav)) return;
         mBinding.nav.setVisibility(View.VISIBLE);
         mBinding.indicator.setVisibility(View.GONE);
+        setWidth(mBinding.nav, ResUtil.dp2px(220));
         mBinding.nav.requestFocus();
     }
 
@@ -1023,6 +1058,7 @@ public class LiveActivity extends PlaybackActivity implements NavAdapter.OnClick
 
     @Override
     public void setUITimer() {
+        if (isVisible(mBinding.recycler)) return;
         App.post(mR4, Constant.INTERVAL_HIDE);
     }
 
@@ -1067,8 +1103,17 @@ public class LiveActivity extends PlaybackActivity implements NavAdapter.OnClick
 
     @Override
     public void onKeyLeft(long time) {
-        if (player().isLive()) prevLine();
-        else seek(time);
+        if (player().isLive()) {
+            if (isGone(mBinding.recycler)) {
+                showUI();
+                mBinding.indicator.setVisibility(View.VISIBLE);
+                mBinding.group.requestFocus();
+            } else {
+                prevLine();
+            }
+        } else {
+            seek(time);
+        }
     }
 
     @Override
@@ -1119,11 +1164,11 @@ public class LiveActivity extends PlaybackActivity implements NavAdapter.OnClick
 
     @Override
     protected void onBackPress() {
-        if (isVisible(mBinding.control.getRoot())) {
-            hideControl();
-        } else if (isVisible(mBinding.widget.bottom)) {
-            hideInfo();
+        if (isVisible(mBinding.nav)) {
+            hideNav();
         } else if (isGone(mBinding.recycler) && mGroupAdapter.getItemCount() > 0) {
+            if (isVisible(mBinding.control.getRoot())) hideControl();
+            if (isVisible(mBinding.widget.bottom)) hideInfo();
             showUI();
         } else if (System.currentTimeMillis() - mExitTime < 2000) {
             if (isTaskRoot()) startActivity(new Intent(this, HomeActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP));

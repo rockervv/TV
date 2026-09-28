@@ -124,6 +124,7 @@ public class HomeActivity extends BaseActivity implements CustomTitleView.Listen
     private Clock mClock;
     private String mContext;
     private int mScrollState;
+    private int mCurrentPosition = 0;
     private boolean updating;
     private boolean loading;
     private boolean confirm;
@@ -308,6 +309,7 @@ public class HomeActivity extends BaseActivity implements CustomTitleView.Listen
             @Override
             public void onChildViewHolderSelected(@NonNull RecyclerView parent, @Nullable RecyclerView.ViewHolder child, int position, int subposition) {
                 onChildSelected(child);
+                checkCategoryChange(position);
                 showToolBar();
                 HomeFragment fragment = getHomeFragment();
                 if (fragment != null && fragment.mPresenter != null && fragment.mPresenter.isDelete()) fragment.setHistoryDelete(false);
@@ -556,6 +558,7 @@ public class HomeActivity extends BaseActivity implements CustomTitleView.Listen
             mBinding.recycler.post(() -> {
                 if (mBinding.recycler.getSelectedPosition() != sideMenuPos) mBinding.recycler.setSelectedPosition(sideMenuPos);
                 if (mBinding.pager.getCurrentItem() != pagerPos) mBinding.pager.setCurrentItem(pagerPos, false);
+                mCurrentPosition = sideMenuPos;
                 updating = false;
             });
         }
@@ -583,6 +586,19 @@ public class HomeActivity extends BaseActivity implements CustomTitleView.Listen
         App.post(this::setFocus, 500);
     }
 
+    private void checkCategoryChange(int newPosition) {
+        if (newPosition < 0 || newPosition >= mAdapter.size()) return;
+        if (mCurrentPosition != newPosition) {
+            mCurrentPosition = newPosition;
+            if (newPosition >= 1) {
+                VodFragment fragment = getFragment(newPosition);
+                Class item = (Class) mAdapter.get(newPosition);
+                if (fragment != null && item != null) {
+                    fragment.toggleFilter(item.getFilter());
+                }
+            }
+        }
+    }
 
     private void setPager() {
         if (mBinding.pager.getAdapter() != null) return;
@@ -629,12 +645,20 @@ public class HomeActivity extends BaseActivity implements CustomTitleView.Listen
 
     private HomeFragment getHomeFragment() {
         if (mPageAdapter == null) return null;
-        return (HomeFragment) mPageAdapter.instantiateItem(mBinding.pager, 0);
+        Object item = mPageAdapter.instantiateItem(mBinding.pager, 0);
+        if (item instanceof HomeFragment) return (HomeFragment) item;
+        return null;
     }
 
     private VodFragment getFragment() {
-        if (mPageAdapter == null) return null;
-        return (VodFragment) mPageAdapter.instantiateItem(mBinding.pager, mBinding.pager.getCurrentItem());
+        return getFragment(mBinding.pager.getCurrentItem());
+    }
+
+    private VodFragment getFragment(int position) {
+        if (mPageAdapter == null || position < 1) return null;
+        Object item = mPageAdapter.instantiateItem(mBinding.pager, position);
+        if (item instanceof VodFragment) return (VodFragment) item;
+        return null;
     }
 
     private void setCoolDown() {
@@ -651,7 +675,12 @@ public class HomeActivity extends BaseActivity implements CustomTitleView.Listen
         if (item.getTypeId().equals("home")) {
             SiteDialog.create(this).show(this);
         } else {
-            updateFilter(item);
+            int position = mAdapter.indexOf(item);
+            if (position == mBinding.pager.getCurrentItem()) {
+                updateFilter(item);
+            } else {
+                mBinding.pager.setCurrentItem(position);
+            }
         }
     }
 

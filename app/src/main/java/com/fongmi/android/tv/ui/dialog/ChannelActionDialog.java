@@ -48,11 +48,13 @@ public class ChannelActionDialog extends BaseAlertDialog implements ActionAdapte
 
     @Override
     protected MaterialAlertDialogBuilder getBuilder() {
-        return builder().setView(binding.getRoot());
+        return builder().setView(getBinding().getRoot());
     }
 
     @Override
     protected void initView() {
+        android.util.Log.d("ChannelAction", "initView START | virtual: " + virtual + " | channel: " + (channel != null ? channel.getName() : "null"));
+        binding.recycler.setLayoutManager(new androidx.recyclerview.widget.LinearLayoutManager(requireContext()));
         binding.recycler.setAdapter(adapter = new ActionAdapter(this));
         List<Integer> items = new ArrayList<>();
         if (virtual) {
@@ -63,29 +65,38 @@ public class ChannelActionDialog extends BaseAlertDialog implements ActionAdapte
             items.add(R.string.channel_delete);
         } else {
             items.add(R.string.keep);
-            items.add(R.string.favorite_add_to);
+            items.add(R.string.channel_add_to);
         }
+        android.util.Log.d("ChannelAction", "Adding items: " + items.size());
         adapter.addAll(items);
     }
 
     @Override
+    public void onStart() {
+        super.onStart();
+        setWidth(0.3f);
+    }
+
+    @Override
     public void onItemClick(int resId) {
-        if (resId == R.string.favorite_add_to) {
+        if (resId == R.string.channel_add_to || resId == R.string.channel_group) {
             showGroupDialog();
         } else if (resId == R.string.keep) {
             toggleKeep();
+            dismiss();
         } else if (resId == R.string.channel_edit) {
             showEditDialog();
+            dismiss();
         } else if (resId == R.string.channel_delete) {
             deleteChannel();
+            dismiss();
         } else if (resId == R.string.channel_move) {
             showMoveDialog();
-        } else if (resId == R.string.channel_group) {
-            showGroupDialog();
+            dismiss();
         } else if (resId == R.string.channel_epg) {
             showEpgDialog();
+            dismiss();
         }
-        dismiss();
     }
 
     private void showEditDialog() {
@@ -159,7 +170,7 @@ public class ChannelActionDialog extends BaseAlertDialog implements ActionAdapte
         List<Group> groups = LiveUtil.getMyLive().getGroups();
         List<String> items = new ArrayList<>();
         for (Group g : groups) items.add(g.getName());
-        items.add(ResUtil.getString(R.string.favorite_add)); // 借用作為 "新增分類"
+        items.add(ResUtil.getString(R.string.group_add));
 
         new MaterialAlertDialogBuilder(requireContext())
                 .setTitle(channel.getName())
@@ -171,6 +182,7 @@ public class ChannelActionDialog extends BaseAlertDialog implements ActionAdapte
                         LiveUtil.addChannel(items.get(which), channel);
                         com.fongmi.android.tv.event.RefreshEvent.live();
                         Notify.show(R.string.keep_add);
+                        dismiss();
                     }
                 }).show();
     }
@@ -178,7 +190,7 @@ public class ChannelActionDialog extends BaseAlertDialog implements ActionAdapte
     private void showNewGroupDialog() {
         android.widget.EditText input = new android.widget.EditText(requireContext());
         new MaterialAlertDialogBuilder(requireContext())
-                .setTitle(R.string.favorite_add)
+                .setTitle(R.string.group_add)
                 .setView(input)
                 .setPositiveButton(R.string.dialog_positive, (dialog, which) -> {
                     String name = input.getText().toString().trim();
@@ -187,6 +199,7 @@ public class ChannelActionDialog extends BaseAlertDialog implements ActionAdapte
                     LiveUtil.addChannel(name, channel);
                     com.fongmi.android.tv.event.RefreshEvent.live();
                     Notify.show(R.string.keep_add);
+                    dismiss();
                 })
                 .setNegativeButton(R.string.dialog_negative, null)
                 .show();

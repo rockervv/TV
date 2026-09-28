@@ -49,6 +49,7 @@ public class VodActivity extends BaseActivity implements TypePresenter.OnClickLi
     private PageAdapter mPageAdapter;
     private boolean coolDown;
     private View mOldView;
+    private int mCurrentPosition = 0;
 
     public static void start(Activity activity, Result result) {
         start(activity, VodConfig.get().getHome().getKey(), result);
@@ -101,14 +102,28 @@ public class VodActivity extends BaseActivity implements TypePresenter.OnClickLi
             @Override
             public void onPageSelected(int position) {
                 mBinding.recycler.setSelectedPosition(position);
+                checkCategoryChange(position);
             }
         });
         mBinding.recycler.addOnChildViewHolderSelectedListener(new OnChildViewHolderSelectedListener() {
             @Override
             public void onChildViewHolderSelected(@NonNull RecyclerView parent, @Nullable RecyclerView.ViewHolder child, int position, int subposition) {
                 onChildSelected(child);
+                checkCategoryChange(position);
             }
         });
+    }
+
+    private void checkCategoryChange(int newPosition) {
+        if (newPosition < 0 || newPosition >= mAdapter.size()) return;
+        if (mCurrentPosition != newPosition) {
+            mCurrentPosition = newPosition;
+            VodFragment fragment = getFragment();
+            Class item = (Class) mAdapter.get(newPosition);
+            if (fragment != null && item != null) {
+                fragment.toggleFilter(item.getFilter());
+            }
+        }
     }
 
     private void setRecyclerView() {
@@ -137,6 +152,7 @@ public class VodActivity extends BaseActivity implements TypePresenter.OnClickLi
         result.setTypes(getTypes(result));
         for (Class item : result.getTypes()) item.setFilters(getFilter(item.getTypeId()));
         mAdapter.setItems(result.getTypes(), null);
+        mCurrentPosition = 0;
     }
 
     private void setPager() {
@@ -175,7 +191,12 @@ public class VodActivity extends BaseActivity implements TypePresenter.OnClickLi
 
     @Override
     public void onItemClick(Class item) {
-        updateFilter(item);
+        int position = mAdapter.indexOf(item);
+        if (position == mBinding.pager.getCurrentItem()) {
+            updateFilter(item);
+        } else {
+            mBinding.pager.setCurrentItem(position);
+        }
     }
 
     @Override

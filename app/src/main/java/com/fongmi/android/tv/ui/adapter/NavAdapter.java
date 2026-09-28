@@ -1,9 +1,11 @@
 package com.fongmi.android.tv.ui.adapter;
 
+import android.content.res.ColorStateList;
 import android.view.LayoutInflater;
 import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
+import androidx.core.view.ViewCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.fongmi.android.tv.R;
@@ -24,6 +26,7 @@ public class NavAdapter extends RecyclerView.Adapter<NavAdapter.ViewHolder> {
         this.mItems.add(R.string.nav_source);
         this.mItems.add(R.string.nav_manage);
         this.mItems.add(R.string.nav_setting);
+        this.mItems.add(R.string.nav_quit);
     }
 
     public interface OnClickListener {
@@ -45,6 +48,20 @@ public class NavAdapter extends RecyclerView.Adapter<NavAdapter.ViewHolder> {
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         int resId = mItems.get(position);
         holder.binding.name.setText(ResUtil.getString(resId));
+        
+        // 根據位置設定不同的方塊色彩
+        int colorRes;
+        if (resId == R.string.nav_source) {
+            colorRes = R.color.nav_source;
+        } else if (resId == R.string.nav_manage) {
+            colorRes = R.color.nav_manage;
+        } else if (resId == R.string.nav_setting) {
+            colorRes = R.color.nav_setting;
+        } else {
+            colorRes = R.color.nav_quit;
+        }
+        ViewCompat.setBackgroundTintList(holder.binding.box, ColorStateList.valueOf(ResUtil.getColor(colorRes)));
+
         holder.binding.getRoot().setOnClickListener(v -> mListener.onItemClick(resId));
     }
 

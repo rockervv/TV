@@ -30,4 +30,10 @@
     <color name="primary">@color/black</color>
     <color name="primaryDark">@color/black</color>
     <color name="accent">@color/blue_500</color>
+
+    <!-- Nav Colors -->
+    <color name="nav_source">#FF5722</color>
+    <color name="nav_manage">#4CAF50</color>
+    <color name="nav_setting">#2196F3</color>
+    <color name="nav_quit">#F44336</color>
 </resources>

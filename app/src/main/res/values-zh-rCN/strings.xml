@@ -15,6 +15,12 @@
     <string name="live_refresh">刷新</string>
     <string name="live_line">线路 %1$s</string>
 
+    <!-- Nav -->
+    <string name="nav_source">切换仓源</string>
+    <string name="nav_manage">管理频道</string>
+    <string name="nav_setting">偏好设置</string>
+    <string name="nav_quit">退出直播</string>
+
     <!-- Detail -->
     <string name="detail_title">%1$s : %2$s</string>
     <string name="detail_site">站源：%1$s</string>

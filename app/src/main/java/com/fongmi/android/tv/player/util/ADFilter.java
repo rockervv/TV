@@ -234,32 +234,34 @@ public class ADFilter {
             if (block.segmentCount > 0) {
                 // Time-based check (if current block start time matches a saved ad)
                 long currentOffset = (long) (totalDuration - block.duration) * 1000;
-                for (Ad ad : savedAds) {
-                    // Check all occurrences (time offsets)
-                    for (Long offset : ad.getTimeOffsetList()) {
-                        if (Math.abs(offset - currentOffset) < 5000) { // 5s tolerance
-                            isAd = true;
-                            break;
+                if (savedAds != null) {
+                    for (Ad ad : savedAds) {
+                        // Check all occurrences (time offsets)
+                        for (Long offset : ad.getTimeOffsetList()) {
+                            if (Math.abs(offset - currentOffset) < 5000) { // 5s tolerance
+                                isAd = true;
+                                break;
+                            }
                         }
-                    }
-                    if (isAd) break;
+                        if (isAd) break;
 
-                    // Check URL patterns
-                    if (ad.getUrlPatterns() != null && !ad.getUrlPatterns().isEmpty()) {
-                        String[] patterns = ad.getUrlPatterns().split(",");
-                        // Simple check: if any segment in block matches the first pattern
-                        // (Improved check could match the whole sequence)
-                        for (String line : block.lines) {
-                            if (isMediaSegment(line)) {
-                                String currentP = extractUrlFeature(line);
-                                if (currentP != null && !currentP.isEmpty() && currentP.equals(patterns[0])) {
-                                    isAd = true;
-                                    break;
+                        // Check URL patterns
+                        if (ad.getUrlPatterns() != null && !ad.getUrlPatterns().isEmpty()) {
+                            String[] patterns = ad.getUrlPatterns().split(",");
+                            // Simple check: if any segment in block matches the first pattern
+                            // (Improved check could match the whole sequence)
+                            for (String line : block.lines) {
+                                if (isMediaSegment(line)) {
+                                    String currentP = extractUrlFeature(line);
+                                    if (currentP != null && !currentP.isEmpty() && currentP.equals(patterns[0])) {
+                                        isAd = true;
+                                        break;
+                                    }
                                 }
                             }
                         }
+                        if (isAd) break;
                     }
-                    if (isAd) break;
                 }
 
                 if (!isAd) {
@@ -294,8 +296,6 @@ public class ADFilter {
                             } else {
                                 isAd = true;
                             }
-                        } else if (block.hasEndList && processedFirstMediaBlock) {
-                            isAd = true;
                         }
                     }
                 }
@@ -347,8 +347,8 @@ public class ADFilter {
                 boolean firstMediaInBlock = true;
                 for (String line : block.lines) {
                     if (isMediaSegment(line)) {
-                        if (block.segmentCount > 0 && (block.hasStartDiscontinuity || firstMediaInBlock)) {
-                            // 針對非廣告但需要「背景偵測」的片段（每段開頭），標記 ad_check=1 觸發音訊偵測
+                        if (block.segmentCount > 0 && savedAds != null && !savedAds.isEmpty() && (block.hasStartDiscontinuity || (!processedFirstMediaBlock && firstMediaInBlock))) {
+                            // 針對非廣告但需要「背景偵測」的片段（僅在有儲存廣告且位於開頭/不連續點時），標記 ad_check=1 觸發音訊偵測
                             String taggedLine = line.contains("?") ? line + "&ad_check=1" : line + "?ad_check=1";
                             output.append(taggedLine).append("\n");
                             firstMediaInBlock = false;

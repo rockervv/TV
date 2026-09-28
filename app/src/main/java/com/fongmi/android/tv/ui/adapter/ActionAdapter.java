@@ -46,7 +46,11 @@ public class ActionAdapter extends RecyclerView.Adapter<ActionAdapter.ViewHolder
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         int resId = mItems.get(position);
+        android.util.Log.d("ActionAdapter", "Binding item: " + ResUtil.getString(resId));
         holder.binding.name.setText(ResUtil.getString(resId));
+        // 取消原先針對特定側邊欄按鈕的背景顏色渲染，讓一般長按選單恢復正常顯示
+        holder.binding.box.setBackgroundResource(com.fongmi.android.tv.R.drawable.selector_item_round);
+        holder.binding.name.setTextColor(ResUtil.getColor(com.fongmi.android.tv.R.color.white));
         holder.binding.getRoot().setOnClickListener(v -> mListener.onItemClick(resId));
     }
 

@@ -149,4 +149,9 @@
     <string name="update_more">更多版本</string>
     <string name="channel_add_to">加入我的頻道</string>
     <string name="group_add">新增分類</string>
+    <string name="play_ad_mark">標記廣告</string>
+    <string name="play_ad_mark_end">標記為廣告結尾</string>
+    <string name="play_ad_mark_new">標記為新廣告</string>
+    <string name="ad_edit">調整廣告區間</string>
+    <string name="ad_delete">刪除廣告</string>
 </resources>

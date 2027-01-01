@@ -48,7 +48,17 @@ public class AdAudioDetector {
         this.seriesName = seriesName;
         this.adCache = Ad.get(sourceId);
         this.dynamicRanges.clear();
+        this.recordingAd = null;
         Log.d(TAG, "Initialized for source: " + sourceId + ", cached ads: " + (adCache != null ? adCache.size() : 0));
+    }
+
+    /** 廣告管理介面新增 / 刪除 / 調整後，重新載入標記讓跳過邏輯立即生效。 */
+    public void refreshCache() {
+        if (sourceId == null) return;
+        App.execute(() -> {
+            adCache = Ad.get(sourceId);
+            Log.d(TAG, "Refreshed ad cache: " + (adCache != null ? adCache.size() : 0));
+        });
     }
 
     private String lastUrl;
@@ -126,12 +136,15 @@ public class AdAudioDetector {
             }
         }
 
-        // 2. Check Static Cache (from Fingerprinting database)
-        if (adCache != null) {
+        // 2. Check Static Cache (from Fingerprinting database / manual marks)
+        // 標記中（recording）不跳過，讓使用者能完整看完並標記結尾
+        if (adCache != null && recordingAd == null) {
             for (Ad ad : adCache) {
+                long duration = ad.getDuration() > 0 ? ad.getDuration() : 15000;
                 for (Long offset : ad.getTimeOffsetList()) {
-                    if (Math.abs(offset - currentPos) < 1000) {
-                        jumpTo(currentPos + (ad.getDuration() > 0 ? ad.getDuration() : 15000));
+                    long end = offset + duration;
+                    if (currentPos >= offset && currentPos < end) {
+                        jumpTo(end);
                         ad.setHitCount(ad.getHitCount() + 1);
                         ad.setLastHitTime(System.currentTimeMillis());
                         App.execute(ad::save);
@@ -233,7 +246,7 @@ public class AdAudioDetector {
                     recordingAd.setSourceId(sourceId);
                     recordingAd.setSeriesName(seriesName);
                     recordingAd.addTimeOffset(startTimeOffset);
-                    recordingAd.setAdName("廣告 " + (adCache != null ? adCache.size() + 1 : 1));
+                    recordingAd.setAdName(Ad.nextAutoName(adCache));
                     handler.post(() -> Notify.show("已標記廣告開始"));
                 }
             }

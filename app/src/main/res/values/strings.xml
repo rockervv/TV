@@ -590,4 +590,6 @@
     <string name="test_site_list">站點列表</string>
     <string name="test_result_title">測試結果 (JSON):</string>
 
+    <string name="ad_edit">調整廣告區間</string>
+    <string name="ad_delete">刪除廣告</string>
 </resources>

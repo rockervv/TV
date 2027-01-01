@@ -38,8 +38,13 @@ public class AdAdapter extends RecyclerView.Adapter<AdAdapter.ViewHolder> {
         int index = mItems.indexOf(item);
         if (index != -1) {
             mItems.remove(index);
-            notifyItemRemoved(index);
+            // 刪除後流水號要連續，整列重新綁定名稱
+            notifyDataSetChanged();
         }
+    }
+
+    public List<Ad> getItems() {
+        return mItems;
     }
 
     @NonNull
@@ -56,12 +61,18 @@ public class AdAdapter extends RecyclerView.Adapter<AdAdapter.ViewHolder> {
         long endMs = offsets.isEmpty() ? durationSec * 1000 : offsets.get(0) + item.getDuration();
         String timeText = offsets.isEmpty() ? "0s ~ " + durationSec + "s" : Util.timeMs(offsets.get(0)) + " ~ " + Util.timeMs(endMs);
         if (offsets.size() > 1) timeText += " (+" + (offsets.size() - 1) + ")";
-        String displayName = (item.getSeriesName() != null && !item.getSeriesName().isEmpty()) ? item.getSeriesName() + " - " + item.getAdName() : item.getAdName();
-        holder.binding.name.setText(displayName);
+        // 名稱一律依區間順序自動編號：廣告1、廣告2、廣告3…
+        holder.binding.name.setText(Ad.autoName(position));
         holder.binding.time.setText("區間: " + timeText + " (" + durationSec + "s)");
         holder.binding.hits.setText("跳過次數: " + item.getHitCount());
         holder.binding.edit.setOnClickListener(v -> mListener.onEdit(item));
         holder.binding.delete.setOnClickListener(v -> mListener.onDelete(item));
+        // TV 遙控器：整列按確定進入調整，長按刪除
+        holder.itemView.setOnClickListener(v -> mListener.onEdit(item));
+        holder.itemView.setOnLongClickListener(v -> {
+            mListener.onDelete(item);
+            return true;
+        });
     }
 
     @Override

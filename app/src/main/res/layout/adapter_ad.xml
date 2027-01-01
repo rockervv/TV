@@ -47,7 +47,9 @@
         android:layout_gravity="center_vertical"
         android:layout_marginEnd="8dp"
         android:background="@drawable/selector_item"
-        android:contentDescription="@string/player_speed"
+        android:contentDescription="@string/ad_edit"
+        android:focusable="true"
+        android:focusableInTouchMode="true"
         android:padding="6dp"
         android:src="@drawable/ic_action_edit" />
 
@@ -57,7 +59,9 @@
         android:layout_height="32dp"
         android:layout_gravity="center_vertical"
         android:background="@drawable/selector_item"
-        android:contentDescription="@string/favorite_delete"
+        android:contentDescription="@string/ad_delete"
+        android:focusable="true"
+        android:focusableInTouchMode="true"
         android:padding="6dp"
         android:src="@drawable/ic_action_delete" />
 

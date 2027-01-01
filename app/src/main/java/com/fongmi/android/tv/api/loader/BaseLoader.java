@@ -78,7 +78,32 @@ public class BaseLoader {
         }
         if (isPy(api)) return pyLoader.getSpider(key, api, ext);
         else if (isJs(api)) return jsLoader.getSpider(key, api, ext, jar);
-        else if (isCsp(api)) return jarLoader.getSpider(key, api, ext, jar);
+        else if (isCsp(api)) {
+            Spider spider = jarLoader.getSpider(key, api, ext, jar);
+            String apiName = api.startsWith("csp_") ? api.substring(4) : api;
+            String locApi = "loc_" + apiName;
+            
+            if (com.github.catvod.spider.SpiderFactory.getKeys().contains(locApi) || com.github.catvod.spider.SpiderFactory.getKeys().contains(apiName)) {
+                Spider fallback = com.github.catvod.spider.SpiderFactory.get(locApi);
+                if (fallback == null) {
+                    fallback = com.github.catvod.spider.SpiderFactory.get(apiName);
+                }
+                if (fallback != null) {
+                    try {
+                        fallback.siteKey = key;
+                        fallback.init(com.fongmi.android.tv.App.get(), ext);
+                        if (spider == null || spider instanceof SpiderNull) {
+                            return fallback;
+                        } else {
+                            return new com.github.catvod.crawler.FallbackSpider(spider, fallback);
+                        }
+                    } catch (Throwable e) {
+                        com.github.catvod.crawler.SpiderDebug.log(e);
+                    }
+                }
+            }
+            return spider;
+        }
         else return new SpiderNull();
     }
 

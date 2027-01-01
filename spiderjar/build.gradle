@@ -1,0 +1,75 @@
+plugins {
+    id 'java-library'
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_11
+    targetCompatibility = JavaVersion.VERSION_11
+}
+
+dependencies {
+    def sdkDir = System.getenv('ANDROID_HOME') ?: "C:/Users/rocke/AppData/Local/Android/Sdk"
+    compileOnly files("${sdkDir}/platforms/android-34/android.jar")
+    implementation 'org.jsoup:jsoup:1.15.3'
+    implementation 'com.squareup.okhttp3:okhttp:4.12.0'
+    implementation 'com.google.code.gson:gson:2.10.1'
+    implementation 'org.json:json:20231013'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+tasks.register('buildSpiderJar') {
+    dependsOn 'compileJava'
+    doLast {
+        def classesDir = layout.buildDirectory.dir("classes/java/main").get().asFile
+        def outDir = layout.buildDirectory.dir("spider_out").get().asFile
+        outDir.mkdirs()
+
+        def sdkDir = System.getenv('ANDROID_HOME')
+        if (!sdkDir) {
+            sdkDir = "C:/Users/rocke/AppData/Local/Android/Sdk"
+        }
+
+        def buildToolsDir = new File(sdkDir, "build-tools")
+        def latestTools = buildToolsDir.listFiles().findAll { it.isDirectory() }.sort().last()
+        def d8Executable = new File(latestTools, "d8.bat").exists() ? new File(latestTools, "d8.bat").absolutePath : "d8"
+        def androidJar = new File(sdkDir, "platforms/android-34/android.jar").absolutePath
+
+        def classFiles = []
+        fileTree(classesDir).visit { details ->
+            if (!details.isDirectory() && details.name.endsWith('.class')) {
+                classFiles.add(details.file.absolutePath)
+            }
+        }
+
+        if (classFiles.isEmpty()) {
+            throw new GradleException("找不到編譯好的 Class 檔案")
+        }
+
+        println "使用 d8 工具 (${d8Executable}) 將 Class 轉為 DEX..."
+
+        def cmdList = [d8Executable, '--lib', androidJar, '--output', outDir.absolutePath]
+        cmdList.addAll(classFiles)
+
+        def process = new ProcessBuilder(cmdList).redirectErrorStream(true).start()
+        process.inputStream.eachLine { println it }
+        int exitCode = process.waitFor()
+        if (exitCode != 0) {
+            throw new GradleException("d8 轉換失敗，退出碼: ${exitCode}")
+        }
+
+        def jarDir = file("$rootDir/jar")
+        jarDir.mkdirs()
+        def destJar = new File(jarDir, "imaple_spider.jar")
+
+        println "將 classes.dex 打包為 ${destJar.absolutePath}..."
+        ant.zip(destFile: destJar) {
+            fileset(dir: outDir) {
+                include name: 'classes.dex'
+            }
+        }
+        println "BUILD SUCCESS: 專屬 Spider JAR 已生成於 ${destJar.absolutePath}"
+    }
+}

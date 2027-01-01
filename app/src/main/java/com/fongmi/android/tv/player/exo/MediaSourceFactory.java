@@ -54,7 +54,7 @@ public class MediaSourceFactory implements MediaSource.Factory {
         if (type == C.CONTENT_TYPE_DASH) {
             return new DashMediaSource.Factory(factory).setManifestParser(new YoutubeDashParser()).createMediaSource(mediaItem);
         } else if (type == C.CONTENT_TYPE_HLS) {
-            return new HlsMediaSource.Factory(factory).createMediaSource(mediaItem);
+            return new HlsMediaSource.Factory(factory).setAllowChunklessPreparation(false).createMediaSource(mediaItem);
         } else if (type == C.CONTENT_TYPE_SS) {
             return new SsMediaSource.Factory(factory).createMediaSource(mediaItem);
         } else if (type == C.CONTENT_TYPE_RTSP) {

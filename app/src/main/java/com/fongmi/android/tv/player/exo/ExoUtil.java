@@ -84,7 +84,8 @@ public class ExoUtil {
         // 🛡️ 建立單一穩健的 LoadControl 實例，避免多實例導致的線程衝突
         androidx.media3.exoplayer.DefaultLoadControl internal = new androidx.media3.exoplayer.DefaultLoadControl.Builder()
                 .setAllocator(allocator)
-                .setBufferDurationsMs(5000, 60000, 1000, 2000) // 🚀 V70.0: 低門檻啟播 (5s)，解決 YouTube 緩衝不足問題
+                //.setBufferDurationsMs(5000, 60000, 1000, 2000) // 🚀 V70.0: 低門檻啟播 (5s)，解決 YouTube 緩衝不足問題
+                .setBufferDurationsMs(5000, 60000, 2500, 5000) // 🚀 V70.0: 低門檻啟播 (5s)，解決 YouTube 緩衝不足問題
                 .setBackBuffer(30000, true)
                 .setPrioritizeTimeOverSizeThresholds(true)
                 .build();
@@ -328,6 +329,8 @@ public class ExoUtil {
         builder.setExceedRendererCapabilitiesIfNecessary(true);
         builder.setAllowVideoMixedMimeTypeAdaptiveness(true);
         builder.setAllowAudioMixedMimeTypeAdaptiveness(true);
+        builder.setAllowAudioMixedChannelCountAdaptiveness(true);
+        builder.setAllowAudioMixedSampleRateAdaptiveness(true);
         builder.setAllowVideoNonSeamlessAdaptiveness(true);
         // 🛠️ 增加解碼器適應性：允許在不同解碼能力間切換，減少 0 groups 情況
         builder.setAllowVideoMixedDecoderSupportAdaptiveness(true);

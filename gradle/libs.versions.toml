@@ -34,6 +34,7 @@ guava = "33.2.1-android"       # 降級：33.6 要求更高環境
 jna = "5.14.0"                 # 降級：5.19 某些 native 庫會觸發 16KB 對齊警告
 jupnp = "3.0.4"                # 保持不變：完全相容 SDK 34，這也是您需要的最新 DLNA 引擎
 juniversalchardet = "1.0.3"
+jsoup = "1.15.3"
 logger = "2.2.0"
 lottie = "6.4.1"               # 降級：6.7 內部包含部分高版本渲染 API
 material = "1.12.0"            # 關鍵降級：1.14.0 內部大量引用 SDK 35 資源，1.12 是 SDK 34 的上限
@@ -91,6 +92,7 @@ glide-okhttp3-integration = { group = "com.github.bumptech.glide", name = "okhtt
 gson = { group = "com.google.code.gson", name = "gson", version.ref = "gson" }
 guava = { group = "com.google.guava", name = "guava", version.ref = "guava" }
 jna = { group = "net.java.dev.jna", name = "jna", version.ref = "jna" }
+jsoup = { group = "org.jsoup", name = "jsoup", version.ref = "jsoup" }
 juniversalchardet = { group = "com.googlecode.juniversalchardet", name = "juniversalchardet", version.ref = "juniversalchardet" }
 rtmp-client = { group = "com.github.mcxinyu", name = "LibRtmp-Client-for-Android", version.ref = "rtmpClient" }
 logger = { group = "com.orhanobut", name = "logger", version.ref = "logger" }

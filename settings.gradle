@@ -32,6 +32,7 @@ include ':chaquo'
 include ':quickjs'
 include ':hook'
 include ':mpv'
+include ':spiderjar'
 
 // 定義 SmartTube 核心模組的路徑
 gradle.ext.sharedModulesRoot = new File(settingsDir, 'SharedModules')

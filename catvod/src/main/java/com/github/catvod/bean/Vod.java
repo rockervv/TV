@@ -58,6 +58,10 @@ public class Vod {
         setVodRemarks(vodRemarks);
     }
 
+    public String getVodId() {
+        return vodId;
+    }
+
     public void setTypeName(String typeName) {
         this.typeName = typeName;
     }

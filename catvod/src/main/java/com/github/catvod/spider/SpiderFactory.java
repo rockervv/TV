@@ -12,6 +12,10 @@ public class SpiderFactory {
     static {
         spiders.put("loc_Douban", LocalDouban.class);
         spiders.put("loc_smarttube", SmartTube.class);
+        spiders.put("loc_XBPQ", XBPQ.class);
+        spiders.put("XBPQ", XBPQ.class);
+        spiders.put("loc_iMaple", loc_iMaple.class);
+        spiders.put("loc_imaple", loc_iMaple.class);
     }
 
     public static Set<String> getKeys() {

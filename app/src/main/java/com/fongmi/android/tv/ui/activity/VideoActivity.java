@@ -1016,7 +1016,12 @@ public class VideoActivity extends BaseVideoActivity implements CustomKeyDownVod
     }
 
     private boolean onAdManage() {
-        com.fongmi.android.tv.ui.dialog.AdManagerDialog.create().sourceId(getHistoryKey()).show(this);
+        // 長按「標記廣告」進入廣告管理；帶入目前位置，新增時直接以目前秒數為開始
+        com.fongmi.android.tv.ui.dialog.AdManagerDialog.create()
+                .sourceId(getHistoryKey())
+                .position(player() != null ? player().getPosition() : 0)
+                .duration(player() != null ? player().getDuration() : 0)
+                .show(this);
         hideControl();
         return true;
     }

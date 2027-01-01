@@ -181,6 +181,7 @@
                 android:background="@drawable/selector_text"
                 android:focusable="true"
                 android:focusableInTouchMode="true"
+                android:longClickable="true"
                 android:nextFocusDown="@id/timeBar"
                 android:text="@string/play_ad_mark"
                 android:textColor="@color/white"

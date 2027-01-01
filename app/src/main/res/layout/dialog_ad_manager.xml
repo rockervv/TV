@@ -27,10 +27,18 @@
             android:layout_height="wrap_content"
             android:layout_alignParentEnd="true"
             android:layout_centerVertical="true"
-            android:text="手動新增"
+            android:text="新增廣告"
             android:textSize="14sp"
             style="@style/Widget.MaterialComponents.Button.OutlinedButton" />
     </RelativeLayout>
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="12dp"
+        android:text="名稱自動編號（廣告1、廣告2…），只需調整開始與結束秒數。按確定調整區間，長按刪除。"
+        android:textColor="@color/text"
+        android:textSize="13sp" />
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/recycler"
@@ -59,7 +67,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
-            android:text="手動新增廣告標記"
+            android:text="新增廣告"
             style="@style/Widget.MaterialComponents.Button" />
     </LinearLayout>
 

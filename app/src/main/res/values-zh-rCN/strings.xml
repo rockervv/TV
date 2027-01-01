@@ -410,4 +410,9 @@
     <string name="site_blacklist_confirm">Are you sure to add \"%1$s\" to the blacklist?</string>
     <string name="site_blacklist_remove_confirm">Are you sure to remove \"%1$s\" from the blacklist?</string>
     <string name="db_upgrading">Upgrading Database: %1$d -> %2$d</string>
+    <string name="play_ad_mark">标记广告</string>
+    <string name="play_ad_mark_end">标记为广告结尾</string>
+    <string name="play_ad_mark_new">标记为新广告</string>
+    <string name="ad_edit">调整广告区间</string>
+    <string name="ad_delete">删除广告</string>
 </resources>

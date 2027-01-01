@@ -24,6 +24,7 @@ public class AdAdapter extends RecyclerView.Adapter<AdAdapter.ViewHolder> {
     }
 
     public interface OnClickListener {
+        void onEdit(Ad item);
         void onDelete(Ad item);
     }
 
@@ -51,11 +52,15 @@ public class AdAdapter extends RecyclerView.Adapter<AdAdapter.ViewHolder> {
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         Ad item = mItems.get(position);
         List<Long> offsets = item.getTimeOffsetList();
-        String timeText = offsets.isEmpty() ? "未知" : Util.timeMs(offsets.get(0));
+        long durationSec = item.getDuration() / 1000;
+        long endMs = offsets.isEmpty() ? durationSec * 1000 : offsets.get(0) + item.getDuration();
+        String timeText = offsets.isEmpty() ? "0s ~ " + durationSec + "s" : Util.timeMs(offsets.get(0)) + " ~ " + Util.timeMs(endMs);
         if (offsets.size() > 1) timeText += " (+" + (offsets.size() - 1) + ")";
-        holder.binding.name.setText(item.getSeriesName() + " - " + item.getAdName());
-        holder.binding.time.setText("發生時間: " + timeText + " | 時長: " + (item.getDuration() / 1000) + "s");
+        String displayName = (item.getSeriesName() != null && !item.getSeriesName().isEmpty()) ? item.getSeriesName() + " - " + item.getAdName() : item.getAdName();
+        holder.binding.name.setText(displayName);
+        holder.binding.time.setText("區間: " + timeText + " (" + durationSec + "s)");
         holder.binding.hits.setText("跳過次數: " + item.getHitCount());
+        holder.binding.edit.setOnClickListener(v -> mListener.onEdit(item));
         holder.binding.delete.setOnClickListener(v -> mListener.onDelete(item));
     }
 
